@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#111827">
   <title>Matrighor — বাংলা গল্পের ঘর</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root{--bg:#f4f5f7;--card:#fff;--ink:#172033;--muted:#687386;--line:#e5e8ee;--accent:#7657d5;--dark:#111827;--input:#fff;--soft:#e9e7f4;--soft-ink:#392c69}
     [data-theme="dark"]{--bg:#0d111b;--card:#171d2b;--ink:#edf0f7;--muted:#a6afc0;--line:#30394b;--accent:#9278ed;--input:#111827;--soft:#29243d;--soft-ink:#e4dcff}
@@ -29,6 +30,8 @@
     .hero-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;background:linear-gradient(90deg,rgba(10,10,20,.58),rgba(10,10,20,.18),rgba(10,10,20,.58));color:#fff}
     .hero-overlay h2{font-size:clamp(26px,5vw,42px);margin:0 0 8px;text-shadow:0 2px 12px #0008}
     .hero-overlay p{margin:0;font-size:clamp(14px,2.5vw,18px);text-shadow:0 2px 8px #0008}
+    .pdf-help{font-size:14px;line-height:1.7;background:var(--soft);color:var(--soft-ink);padding:12px;border-radius:10px;margin:10px 0}
+    .progress{font-size:14px;color:var(--muted);margin:5px 0 12px;white-space:pre-wrap}
     footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
   </style>
 </head>
@@ -63,6 +66,25 @@
         <label>কভার ছবির URL (ঐচ্ছিক)</label><input id="coverUrl" type="url" placeholder="https://...">
         <label>প্রকাশের অবস্থা</label><select id="storyStatus"><option value="published">প্রকাশিত</option><option value="draft">খসড়া</option></select>
         <button type="submit">গল্প সংরক্ষণ</button>
+      </form>
+    </div>
+    <div class="panel">
+      <h3>PDF থেকে গল্প প্রকাশ</h3>
+      <p class="muted">PDF-এর লেখা এই ব্রাউজারেই বের হবে। PDF ফাইল Supabase-এ আপলোড হবে না; পাঠকদের কাছেও PDF দেখানো হবে না।</p>
+      <div class="pdf-help">
+        <strong>ব্যবহার:</strong> নিজের লেখা বা প্রকাশের অনুমতি থাকা বাংলা text-PDF নির্বাচন করো। লেখা বের হওয়ার পর নিচে দেখে/সংশোধন করে প্রকাশ করবে। একাধিক অধ্যায় করতে লেখার মাঝে আলাদা লাইনে <strong>=== অধ্যায় ===</strong> লিখবে। চিহ্ন না থাকলে পুরো PDF একটি অধ্যায় হবে।
+      </div>
+      <form id="pdfForm">
+        <label>গল্পের নাম</label><input id="pdfStoryTitle" required maxlength="180" placeholder="গল্পের নাম">
+        <label>সংক্ষিপ্ত পরিচিতি (ঐচ্ছিক)</label><textarea id="pdfStoryDescription" maxlength="2000" placeholder="গল্প সম্পর্কে সংক্ষেপে"></textarea>
+        <label>কভার ছবির URL (ঐচ্ছিক)</label><input id="pdfCoverUrl" type="url" placeholder="https://...">
+        <label>প্রকাশের অবস্থা</label><select id="pdfStoryStatus"><option value="published">প্রকাশিত</option><option value="draft">খসড়া</option></select>
+        <label>বাংলা PDF ফাইল (সর্বোচ্চ ২৫ MB)</label><input id="pdfFile" type="file" accept="application/pdf,.pdf" required>
+        <div class="row"><button id="extractPdfBtn" type="button">PDF থেকে লেখা বের করো</button></div>
+        <div id="pdfProgress" class="progress" aria-live="polite"></div>
+        <label for="pdfExtractedText">বের করা লেখা — প্রকাশের আগে যাচাই ও সম্পাদনা করো</label>
+        <textarea id="pdfExtractedText" style="min-height:300px" placeholder="PDF থেকে লেখা এখানে দেখা যাবে..." spellcheck="false"></textarea>
+        <button id="publishPdfBtn" type="submit" disabled>লেখা দিয়ে গল্প প্রকাশ করো</button>
       </form>
     </div>
     <div class="panel"><h3>অধ্যায় যোগ করো</h3>
@@ -149,6 +171,117 @@
     const {error}=await db.from("stories").delete().eq("id",id);
     if(error)showMessage("মুছতে সমস্যা: "+error.message,true);else{showMessage("গল্প মুছে ফেলা হয়েছে।");await loadAdminStories();await loadPublicStories();}
   }
+
+  // PDF.js extracts embedded text locally in the browser. The PDF itself is never uploaded.
+  if(window.pdfjsLib){
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  }
+  function setPdfProgress(message){ $("pdfProgress").textContent = message; }
+  $("extractPdfBtn").addEventListener("click", async () => {
+    const file = $("pdfFile").files && $("pdfFile").files[0];
+    $("publishPdfBtn").disabled = true;
+    $("pdfExtractedText").value = "";
+    if(!file){ setPdfProgress("আগে একটি PDF ফাইল নির্বাচন করো।"); return; }
+    if(file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")){ setPdfProgress("শুধু PDF ফাইল নির্বাচন করা যাবে।"); return; }
+    if(file.size > 25 * 1024 * 1024){ setPdfProgress("ফাইলটি ২৫ MB-এর বেশি। ছোট ফাইল ব্যবহার করো।"); return; }
+    if(!window.pdfjsLib){ setPdfProgress("PDF reader লোড হয়নি। ইন্টারনেট সংযোগ দিয়ে পেজটি আবার খুলে চেষ্টা করো।"); return; }
+    const btn = $("extractPdfBtn");
+    btn.disabled = true;
+    try{
+      setPdfProgress("PDF পড়া হচ্ছে…");
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const pdf = await pdfjsLib.getDocument({data:bytes}).promise;
+      let pages = [];
+      for(let pageNo=1; pageNo<=pdf.numPages; pageNo++){
+        setPdfProgress(`লেখা বের হচ্ছে… পৃষ্ঠা ${pageNo}/${pdf.numPages}`);
+        const page = await pdf.getPage(pageNo);
+        const content = await page.getTextContent();
+        const items = content.items || [];
+        let lines = [], currentLine = "", previousY = null;
+        for(const item of items){
+          if(typeof item.str !== "string") continue;
+          const y = item.transform ? item.transform[5] : null;
+          if(previousY !== null && y !== null && Math.abs(y - previousY) > 3 && currentLine.trim()){
+            lines.push(currentLine.trim());
+            currentLine = "";
+          }
+          if(item.str) currentLine += (currentLine && !currentLine.endsWith(" ") ? " " : "") + item.str;
+          if(item.hasEOL && currentLine.trim()){
+            lines.push(currentLine.trim());
+            currentLine = "";
+          }
+          if(y !== null) previousY = y;
+        }
+        if(currentLine.trim()) lines.push(currentLine.trim());
+        pages.push(lines.join("\n"));
+      }
+      const extracted = pages.join("\n\n");
+      $("pdfExtractedText").value = extracted.trim();
+      if(!extracted.trim()){
+        setPdfProgress("এই PDF থেকে selectable text পাওয়া যায়নি। এটি স্ক্যান করা PDF বা বিশেষ ফন্টের PDF হতে পারে।");
+      } else {
+        $("publishPdfBtn").disabled = false;
+        if(!$("pdfStoryTitle").value.trim()) $("pdfStoryTitle").value = file.name.replace(/\.pdf$/i,"").slice(0,180);
+        setPdfProgress(`সম্পন্ন: ${pdf.numPages} পৃষ্ঠা থেকে লেখা বের হয়েছে। প্রকাশের আগে বানান, লাইন ও অধ্যায় ভাগ পরীক্ষা করো।`);
+      }
+    }catch(err){
+      console.error(err);
+      setPdfProgress("PDF পড়া যায়নি: " + (err && err.message ? err.message : "অজানা সমস্যা"));
+    }finally{
+      btn.disabled = false;
+    }
+  });
+
+  function splitPdfIntoChapters(text){
+    const marker = /^\s*===\s*অধ্যায়\s*===\s*$/m;
+    if(!marker.test(text)) return [{title:"অধ্যায় ১",content:text.trim()}];
+    return text.split(/^\s*===\s*অধ্যায়\s*===\s*$/m)
+      .map(part=>part.trim()).filter(Boolean)
+      .map((content,index)=>({title:`অধ্যায় ${index+1}`,content}));
+  }
+  $("pdfForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const title = $("pdfStoryTitle").value.trim();
+    const content = $("pdfExtractedText").value.trim();
+    if(!title || !content){ showMessage("গল্পের নাম এবং PDF থেকে বের করা লেখা প্রয়োজন।",true); return; }
+    const chapters = splitPdfIntoChapters(content);
+    if(!chapters.length){ showMessage("প্রকাশ করার মতো লেখা পাওয়া যায়নি।",true); return; }
+    const publishBtn = $("publishPdfBtn");
+    publishBtn.disabled = true;
+    publishBtn.textContent = "সংরক্ষণ হচ্ছে…";
+    try{
+      const {data:story,error:storyError} = await db.from("stories").insert({
+        title,
+        description:$("pdfStoryDescription").value.trim(),
+        cover_url:$("pdfCoverUrl").value.trim() || null,
+        status:$("pdfStoryStatus").value
+      }).select("id").single();
+      if(storyError) throw storyError;
+      const chapterRows = chapters.map((chapter,index)=>({
+        story_id:story.id,
+        title:chapter.title,
+        chapter_number:index+1,
+        content:chapter.content
+      }));
+      const {error:chapterError} = await db.from("chapters").insert(chapterRows);
+      if(chapterError){
+        await db.from("stories").delete().eq("id",story.id);
+        throw chapterError;
+      }
+      showMessage(`সফল! "${title}" গল্পটি ${chapters.length}টি অধ্যায়সহ সংরক্ষিত হয়েছে।`);
+      $("pdfForm").reset();
+      $("pdfExtractedText").value = "";
+      setPdfProgress("");
+      await loadAdminStories();
+      await loadPublicStories();
+    }catch(err){
+      showMessage("গল্প প্রকাশ করা যায়নি: "+(err.message || "অজানা সমস্যা"),true);
+    }finally{
+      publishBtn.textContent = "লেখা দিয়ে গল্প প্রকাশ করো";
+      publishBtn.disabled = !$("pdfExtractedText").value.trim();
+    }
+  });
+
   $("homeBtn").onclick=()=>{view("home");$("reader").classList.add("hidden");$("storyList").parentElement.classList.remove("hidden");clearMessage();loadPublicStories();};
   $("adminBtn").onclick=async()=>{clearMessage();const {data:{session}}=await db.auth.getSession();if(!session)view("login");else await refreshSession();};
   $("backBtn").onclick=()=>{$("reader").classList.add("hidden");$("storyList").parentElement.classList.remove("hidden");};
