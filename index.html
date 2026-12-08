@@ -7,32 +7,45 @@
   <title>Matrighor — বাংলা গল্পের ঘর</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root{--bg:#f4f5f7;--card:#fff;--ink:#172033;--muted:#687386;--line:#e5e8ee;--accent:#7657d5;--dark:#111827}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+    :root{--bg:#f4f5f7;--card:#fff;--ink:#172033;--muted:#687386;--line:#e5e8ee;--accent:#7657d5;--dark:#111827;--input:#fff;--soft:#e9e7f4;--soft-ink:#392c69}
+    [data-theme="dark"]{--bg:#0d111b;--card:#171d2b;--ink:#edf0f7;--muted:#a6afc0;--line:#30394b;--accent:#9278ed;--input:#111827;--soft:#29243d;--soft-ink:#e4dcff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;transition:background .2s,color .2s}
     header{background:linear-gradient(120deg,#111827,#282044);color:#fff;padding:28px 18px}
     .wrap{max-width:980px;margin:auto;padding:0 16px}header .wrap{padding:0 16px}
     h1{margin:0;font-size:30px}header p{margin:7px 0 0;color:#d8d5e8}
     nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:white;font-weight:650;cursor:pointer}
-    button.secondary{background:#e9e7f4;color:#392c69}button.danger{background:#b93848}button:disabled{opacity:.5;cursor:not-allowed}
+    button.secondary{background:var(--soft);color:var(--soft-ink)}button.danger{background:#b93848}button:disabled{opacity:.5;cursor:not-allowed}
     main{padding:24px 0 50px}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 5px 18px #17203308}
     .hidden{display:none!important}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-    input,textarea,select{width:100%;padding:11px 12px;border:1px solid #d8dce5;border-radius:10px;background:white;color:#172033;font:inherit;margin:6px 0 12px}
+    input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--input);color:var(--ink);font:inherit;margin:6px 0 12px}
     textarea{min-height:130px;resize:vertical}label{font-weight:650;font-size:14px}
-    .story{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.story h3{margin:0 0 7px}
+    .story{border:1px solid var(--line);border-radius:13px;padding:15px;background:var(--card)}.story h3{margin:0 0 7px}
     .story p{white-space:pre-wrap}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}
     .chapter{border-top:1px solid var(--line);padding:12px 0}.chapter-content{white-space:pre-wrap;line-height:1.8}
     .status{font-size:13px;padding:4px 9px;border-radius:20px;background:#eeeaf9;color:#513c9b}
     .notice{padding:11px 13px;border-radius:10px;background:#fff6db;color:#725515;margin:10px 0}
+    .hero-banner{position:relative;margin:22px 0 20px;border-radius:18px;overflow:hidden;min-height:210px;background:#211b35}
+    .hero-banner img{display:block;width:100%;height:clamp(210px,38vw,360px);object-fit:cover}
+    .hero-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px;background:linear-gradient(90deg,rgba(10,10,20,.58),rgba(10,10,20,.18),rgba(10,10,20,.58));color:#fff}
+    .hero-overlay h2{font-size:clamp(26px,5vw,42px);margin:0 0 8px;text-shadow:0 2px 12px #0008}
+    .hero-overlay p{margin:0;font-size:clamp(14px,2.5vw,18px);text-shadow:0 2px 8px #0008}
     footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
   </style>
 </head>
 <body>
 <header><div class="wrap">
   <h1>মাতৃঘর</h1><p>বাংলা গল্পের ছোট্ট এক ঠিকানা</p>
-  <nav><button class="secondary" id="homeBtn">হোম</button><button class="secondary" id="adminBtn">অ্যাডমিন</button><button class="secondary hidden" id="logoutBtn">লগআউট</button></nav>
+  <nav><button class="secondary" id="homeBtn">হোম</button><button class="secondary" id="adminBtn">অ্যাডমিন</button><button class="secondary" id="themeBtn" type="button" aria-label="থিম পরিবর্তন">🌙 ডার্ক</button><button class="secondary hidden" id="logoutBtn">লগআউট</button></nav>
 </div></header>
 <main class="wrap">
   <div id="message" aria-live="polite"></div>
+  <section class="hero-banner" aria-label="Matrighor homepage banner">
+    <img src="https://i.ibb.co.com/W4HLcxwn/LAp9C.jpg" alt="Matrighor হোমপেজ ব্যানার">
+    <div class="hero-overlay">
+      <h2>মাতৃঘর</h2>
+      <p>গল্পের পাতায় খুঁজে নাও নতুন এক জগৎ</p>
+    </div>
+  </section>
   <section id="homeView">
     <div class="panel"><h2>গল্পের সংগ্রহ</h2><p class="muted">প্রকাশিত গল্পগুলো এখানে দেখা যাবে।</p><div id="storyList" class="grid">গল্প লোড হচ্ছে...</div></div>
     <div class="panel hidden" id="reader"><button class="secondary" id="backBtn">← সব গল্প</button><h2 id="readerTitle"></h2><p id="readerDesc" class="muted"></p><div id="chapterList"></div></div>
@@ -73,6 +86,18 @@
   const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   const $ = id => document.getElementById(id);
   let storiesCache = [];
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("matrighor-theme", theme);
+    $("themeBtn").textContent = theme === "dark" ? "☀️ লাইট" : "🌙 ডার্ক";
+    $("themeBtn").setAttribute("aria-label", theme === "dark" ? "লাইট থিম চালু করো" : "ডার্ক থিম চালু করো");
+  }
+  const savedTheme = localStorage.getItem("matrighor-theme");
+  applyTheme(savedTheme === "dark" ? "dark" : "light");
+  $("themeBtn").addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    applyTheme(current === "dark" ? "light" : "dark");
+  });
   const showMessage = (msg, error=false) => { $("message").innerHTML = `<div class="notice" style="${error?'background:#fde8e8;color:#922':' '}">${escapeHtml(msg)}</div>`; };
   const clearMessage = () => $("message").replaceChildren();
   const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
