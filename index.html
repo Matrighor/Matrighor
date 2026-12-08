@@ -1,56 +1,140 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
-<title>Matrighor — গল্পের ঘর</title>
-<style>
-:root{--bg:#101112;--panel:#191b1e;--text:#f2eee8;--muted:#aaa49b;--line:#303238;--accent:#d9b879;--card:#17191b}
-body.light{--bg:#f6f3ed;--panel:#fff;--text:#24211d;--muted:#716b62;--line:#e5dfd5;--accent:#8b6329;--card:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;line-height:1.65}
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav{max-width:1100px;margin:auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:2px;color:var(--accent);font-weight:700}.brand small{display:block;font:12px system-ui;letter-spacing:3px;color:var(--muted);text-align:center}
-.actions{display:flex;gap:8px;align-items:center}button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 14px;border-radius:10px;cursor:pointer;font:inherit}button.primary{background:var(--accent);color:#17130d;border-color:var(--accent);font-weight:700}
-main{max-width:1100px;margin:auto;padding:28px 20px 70px}.hero{padding:54px 28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,var(--panel),var(--bg));position:relative;overflow:hidden}
-.eyebrow{color:var(--accent);letter-spacing:3px;font-size:12px;font-weight:700}.hero h1{font:clamp(34px,6vw,60px)/1.18 Georgia,serif;margin:12px 0}.hero p{color:var(--muted);max-width:580px}.search{display:flex;gap:8px;max-width:560px;margin-top:24px}.search input{flex:1}
-input,textarea,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:34px 0 16px;gap:12px}.section-head h2{margin:0;font-size:23px}.muted{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.story{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.2s}.story:hover{transform:translateY(-3px);border-color:var(--accent)}.cover{height:155px;background:linear-gradient(135deg,#38302a,#17191d);display:flex;align-items:center;justify-content:center;color:var(--accent);font:32px Georgia,serif}.story-content{padding:16px}.story h3{margin:0 0 6px;font-size:19px}.tag{font-size:12px;color:var(--accent)}.story p{color:var(--muted);font-size:14px;margin:8px 0}
-footer{border-top:1px solid var(--line);padding:25px;text-align:center;color:var(--muted);font-size:13px}
-.modal{position:fixed;inset:0;background:#000b;z-index:10;display:none;overflow:auto;padding:20px}.modal.show{display:block}.dialog{max-width:760px;margin:4vh auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.dialog-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.reader{white-space:pre-wrap;font-size:18px;line-height:2}.form-grid{display:grid;gap:12px}.hidden{display:none!important}
-@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.hero{padding:35px 20px}.grid{gap:10px}.cover{height:120px}.story-content{padding:12px}}
-@media(max-width:440px){.grid{grid-template-columns:1fr}.actions button{padding:8px}.brand{font-size:21px}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Matrighor — বাংলা গল্পের ঘর</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#f4f5f7;--card:#fff;--ink:#172033;--muted:#687386;--line:#e5e8ee;--accent:#7657d5;--dark:#111827}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+    header{background:linear-gradient(120deg,#111827,#282044);color:#fff;padding:28px 18px}
+    .wrap{max-width:980px;margin:auto;padding:0 16px}header .wrap{padding:0 16px}
+    h1{margin:0;font-size:30px}header p{margin:7px 0 0;color:#d8d5e8}
+    nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:white;font-weight:650;cursor:pointer}
+    button.secondary{background:#e9e7f4;color:#392c69}button.danger{background:#b93848}button:disabled{opacity:.5;cursor:not-allowed}
+    main{padding:24px 0 50px}.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 5px 18px #17203308}
+    .hidden{display:none!important}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+    input,textarea,select{width:100%;padding:11px 12px;border:1px solid #d8dce5;border-radius:10px;background:white;color:#172033;font:inherit;margin:6px 0 12px}
+    textarea{min-height:130px;resize:vertical}label{font-weight:650;font-size:14px}
+    .story{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff}.story h3{margin:0 0 7px}
+    .story p{white-space:pre-wrap}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:0 0 auto}
+    .chapter{border-top:1px solid var(--line);padding:12px 0}.chapter-content{white-space:pre-wrap;line-height:1.8}
+    .status{font-size:13px;padding:4px 9px;border-radius:20px;background:#eeeaf9;color:#513c9b}
+    .notice{padding:11px 13px;border-radius:10px;background:#fff6db;color:#725515;margin:10px 0}
+    footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
+  </style>
 </head>
 <body>
-<header><nav><div class="brand">MATRIGHOR<small>গল্পের ঘর</small></div><div class="actions"><button id="themeBtn" aria-label="থিম পরিবর্তন">☼ থিম</button><button id="adminBtn">অ্যাডমিন</button></div></nav></header>
-<main>
-<section class="hero"><div class="eyebrow">READ • IMAGINE • FEEL</div><h1>প্রতিটি গল্পে,<br>একটি নতুন জগৎ।</h1><p>মাতৃঘরে স্বাগতম। এখানে গল্পের পাতায় পাতায় অপেক্ষা করছে নতুন অনুভূতি, চরিত্র আর অজানা সব কাহিনি।</p><div class="search"><input id="search" placeholder="গল্পের নাম বা লেখক খুঁজুন…"><button class="primary" id="searchBtn">খুঁজুন</button></div></section>
-<div class="section-head"><h2>গল্পের সংগ্রহ</h2><span class="muted" id="count"></span></div>
-<div class="grid" id="stories"></div>
+<header><div class="wrap">
+  <h1>মাতৃঘর</h1><p>বাংলা গল্পের ছোট্ট এক ঠিকানা</p>
+  <nav><button class="secondary" id="homeBtn">হোম</button><button class="secondary" id="adminBtn">অ্যাডমিন</button><button class="secondary hidden" id="logoutBtn">লগআউট</button></nav>
+</div></header>
+<main class="wrap">
+  <div id="message" aria-live="polite"></div>
+  <section id="homeView">
+    <div class="panel"><h2>গল্পের সংগ্রহ</h2><p class="muted">প্রকাশিত গল্পগুলো এখানে দেখা যাবে।</p><div id="storyList" class="grid">গল্প লোড হচ্ছে...</div></div>
+    <div class="panel hidden" id="reader"><button class="secondary" id="backBtn">← সব গল্প</button><h2 id="readerTitle"></h2><p id="readerDesc" class="muted"></p><div id="chapterList"></div></div>
+  </section>
+  <section id="loginView" class="panel hidden">
+    <h2>অ্যাডমিন লগইন</h2><p class="muted">শুধু অনুমোদিত অ্যাডমিন প্রবেশ করতে পারবেন।</p>
+    <form id="loginForm"><label>ইমেইল</label><input id="email" type="email" autocomplete="username" required><label>পাসওয়ার্ড</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">লগইন</button></form>
+  </section>
+  <section id="adminView" class="hidden">
+    <div class="panel"><div class="row"><h2 style="margin-right:auto">অ্যাডমিন প্যানেল</h2><span class="status">অ্যাডমিন</span></div>
+      <h3>নতুন গল্প যোগ করো</h3>
+      <form id="storyForm">
+        <label>গল্পের নাম</label><input id="storyTitle" required maxlength="180">
+        <label>সংক্ষিপ্ত পরিচিতি</label><textarea id="storyDescription" maxlength="2000"></textarea>
+        <label>কভার ছবির URL (ঐচ্ছিক)</label><input id="coverUrl" type="url" placeholder="https://...">
+        <label>প্রকাশের অবস্থা</label><select id="storyStatus"><option value="published">প্রকাশিত</option><option value="draft">খসড়া</option></select>
+        <button type="submit">গল্প সংরক্ষণ</button>
+      </form>
+    </div>
+    <div class="panel"><h3>অধ্যায় যোগ করো</h3>
+      <form id="chapterForm">
+        <label>গল্প নির্বাচন</label><select id="chapterStory" required></select>
+        <label>অধ্যায়ের নাম</label><input id="chapterTitle" required maxlength="180">
+        <label>অধ্যায় নম্বর</label><input id="chapterNumber" type="number" min="1" value="1" required>
+        <label>অধ্যায়ের লেখা</label><textarea id="chapterContent" required style="min-height:220px"></textarea>
+        <button type="submit">অধ্যায় সংরক্ষণ</button>
+      </form>
+    </div>
+    <div class="panel"><h3>তোমার গল্পগুলো</h3><div id="adminStories">লোড হচ্ছে...</div></div>
+  </section>
 </main>
-<footer>© <span id="year"></span> MATRIGHOR · গল্পের ঘর</footer>
-
-<div class="modal" id="readerModal"><div class="dialog"><div class="dialog-top"><div><div class="tag" id="readCategory"></div><h2 id="readTitle"></h2><div class="muted" id="readAuthor"></div></div><button data-close="readerModal">বন্ধ করুন ✕</button></div><hr style="border-color:var(--line);margin:18px 0"><div class="reader" id="readBody"></div></div></div>
-<div class="modal" id="adminModal"><div class="dialog"><div class="dialog-top"><div><div class="tag">MATRIGHOR CONTROL ROOM</div><h2>অ্যাডমিন প্যানেল</h2></div><button data-close="adminModal">বন্ধ করুন ✕</button></div>
-<div id="setupNotice" class="muted">এটি একটি স্টার্টার ডেমো। অনলাইনে সবার জন্য গল্প প্রকাশ ও নিরাপদ অ্যাডমিন লগইন চালু করতে Supabase-এর ফ্রি প্রজেক্ট সংযুক্ত করতে হবে। সেটআপ নির্দেশিকা ZIP ফাইলের README-তে আছে।</div>
-<div class="form-grid" style="margin-top:18px"><label>গল্পের নাম<input id="storyTitle" placeholder="গল্পের নাম"></label><label>লেখকের নাম<input id="storyAuthor" placeholder="লেখকের নাম"></label><label>ক্যাটাগরি<input id="storyCategory" placeholder="যেমন: রহস্য, রোমাঞ্চ, সামাজিক"></label><label>সংক্ষিপ্ত পরিচিতি<textarea id="storySummary" rows="2" placeholder="গল্প সম্পর্কে কয়েকটি কথা"></textarea></label><label>গল্পের লেখা<textarea id="storyBody" rows="9" placeholder="এখানে গল্প লিখুন…"></textarea></label><button class="primary" id="saveStory">এই ডিভাইসে ডেমো গল্প যোগ করুন</button><p class="muted" id="adminMsg">ডেমো মোডে যোগ করা গল্প শুধু এই ব্রাউজারেই থাকবে; এটি অনলাইনে প্রকাশিত হবে না।</p></div>
-</div></div>
+<footer>© <span id="year"></span> মাতৃঘর · বাংলা গল্পের ঘর</footer>
 <script>
-const seed=[{id:"sample-1",title:"নীরব দুপুর",author:"Matrighor",category:"রহস্য",summary:"একটি পুরোনো বাড়ি, এক দুপুরের নিস্তব্ধতা, আর কিছু অজানা প্রশ্ন।",body:"দুপুরের আলো ধীরে ধীরে উঠোনের এক পাশ থেকে অন্য পাশে সরে যাচ্ছিল। বাড়িটা অস্বাভাবিক শান্ত।\\n\\nপুরোনো ঘড়ির টিকটিক শব্দের ভেতরেও যেন লুকিয়ে ছিল কোনো অজানা গল্প।\\n\\nএটি কেবল নমুনা লেখা। নিজের গল্প যোগ করতে অ্যাডমিন প্যানেল খুলুন।"}];
-let stories=JSON.parse(localStorage.getItem("matrighor_demo_stories")||"null")||seed;
-const $=id=>document.getElementById(id);
-function render(q=""){let filtered=stories.filter(s=>(s.title+" "+s.author+" "+s.category).toLowerCase().includes(q.toLowerCase()));$("count").textContent=filtered.length+"টি গল্প";$("stories").innerHTML=filtered.map(s=>`<article class="story" data-id="${s.id}"><div class="cover">M</div><div class="story-content"><span class="tag">${esc(s.category||"গল্প")}</span><h3>${esc(s.title)}</h3><div class="muted">লেখক: ${esc(s.author)}</div><p>${esc(s.summary||"")}</p><span class="tag">গল্প পড়ুন →</span></div></article>`).join("")||'<p class="muted">কোনো গল্প পাওয়া যায়নি।</p>';document.querySelectorAll(".story").forEach(el=>el.onclick=()=>openStory(el.dataset.id))}
-function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function openStory(id){let s=stories.find(x=>x.id===id);if(!s)return;$("readCategory").textContent=s.category;$("readTitle").textContent=s.title;$("readAuthor").textContent="লেখক: "+s.author;$("readBody").textContent=s.body;$("readerModal").classList.add("show")}
-$("searchBtn").onclick=()=>render($("search").value);$("search").addEventListener("keydown",e=>{if(e.key==="Enter")render(e.target.value)});
-$("adminBtn").onclick=()=>$("adminModal").classList.add("show");
-document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$ (b.dataset.close).classList.remove("show"));
-$("themeBtn").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("matrighor_theme",document.body.classList.contains("light")?"light":"dark")};
-if(localStorage.getItem("matrighor_theme")==="light")document.body.classList.add("light");
-$("saveStory").onclick=()=>{let title=$("storyTitle").value.trim(),body=$("storyBody").value.trim();if(!title||!body){$("adminMsg").textContent="গল্পের নাম ও গল্পের লেখা পূরণ করুন।";return}
-stories.unshift({id:"demo-"+Date.now(),title,author:$("storyAuthor").value.trim()||"অজ্ঞাত লেখক",category:$("storyCategory").value.trim()||"অন্যান্য",summary:$("storySummary").value.trim(),body});localStorage.setItem("matrighor_demo_stories",JSON.stringify(stories));render($("search").value);$("adminMsg").textContent="ডেমো গল্প এই ডিভাইসে যোগ হয়েছে। অনলাইনে প্রকাশ হয়নি।";["storyTitle","storyAuthor","storyCategory","storySummary","storyBody"].forEach(id=>$(id).value="")};
-$("year").textContent=new Date().getFullYear();render();
+(() => {
+  const SUPABASE_URL = "https://thooeipgkmxszeyodbbl.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_EMXFnNtxVQ9Y_G6BcfYjlg_BtpctM96";
+  const { createClient } = window.supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  let storiesCache = [];
+  const showMessage = (msg, error=false) => { $("message").innerHTML = `<div class="notice" style="${error?'background:#fde8e8;color:#922':' '}">${escapeHtml(msg)}</div>`; };
+  const clearMessage = () => $("message").replaceChildren();
+  const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function view(which){
+    $("homeView").classList.toggle("hidden", which !== "home");
+    $("loginView").classList.toggle("hidden", which !== "login");
+    $("adminView").classList.toggle("hidden", which !== "admin");
+  }
+  async function isAdmin(){
+    const {data,error} = await db.rpc("is_matrighor_admin");
+    if(error) throw error;
+    return data === true;
+  }
+  async function refreshSession(){
+    const {data:{session}} = await db.auth.getSession();
+    $("logoutBtn").classList.toggle("hidden", !session);
+    if(session){
+      try { if(await isAdmin()){ view("admin"); await loadAdminStories(); } else { view("home"); showMessage("এই ইমেইলটি অ্যাডমিন হিসেবে অনুমোদিত নয়।"); } }
+      catch(e){ view("home"); showMessage("অ্যাডমিন যাচাই করা যায়নি: "+e.message,true); }
+    } else view("home");
+  }
+  async function loadPublicStories(){
+    const {data,error} = await db.from("stories").select("*").eq("status","published").order("created_at",{ascending:false});
+    if(error){ $("storyList").textContent="গল্প লোড হয়নি: "+error.message; return; }
+    storiesCache=data||[];
+    $("storyList").innerHTML = storiesCache.length ? storiesCache.map(s=>`<article class="story">
+      ${s.cover_url?`<img src="${escapeHtml(s.cover_url)}" alt="" style="width:100%;max-height:170px;object-fit:cover;border-radius:9px">`:''}
+      <h3>${escapeHtml(s.title)}</h3><p class="muted">${escapeHtml(s.description||"")}</p>
+      <button data-read="${escapeHtml(s.id)}">গল্প পড়ুন</button></article>`).join("") : "<p class='muted'>এখনো কোনো গল্প প্রকাশিত হয়নি।</p>";
+    $("storyList").querySelectorAll("[data-read]").forEach(b=>b.addEventListener("click",()=>readStory(b.dataset.read)));
+  }
+  async function readStory(id){
+    const story=storiesCache.find(s=>String(s.id)===String(id)); if(!story)return;
+    $("readerTitle").textContent=story.title; $("readerDesc").textContent=story.description||"";
+    $("reader").classList.remove("hidden"); $("storyList").parentElement.classList.add("hidden");
+    const {data,error}=await db.from("chapters").select("*").eq("story_id",id).order("chapter_number",{ascending:true});
+    $("chapterList").innerHTML=error?`<p>${escapeHtml(error.message)}</p>`:(data||[]).map(c=>`<article class="chapter"><h3>${escapeHtml(c.chapter_number)}. ${escapeHtml(c.title)}</h3><div class="chapter-content">${escapeHtml(c.content)}</div></article>`).join("")||"<p class='muted'>এই গল্পে এখনো অধ্যায় যোগ করা হয়নি।</p>";
+  }
+  async function loadAdminStories(){
+    const {data,error}=await db.from("stories").select("*").order("created_at",{ascending:false});
+    if(error){$("adminStories").textContent=error.message;return;}
+    storiesCache=data||[];
+    $("chapterStory").innerHTML=storiesCache.map(s=>`<option value="${escapeHtml(s.id)}">${escapeHtml(s.title)}</option>`).join("");
+    $("adminStories").innerHTML=storiesCache.map(s=>`<div class="story" style="margin:10px 0"><div class="row"><strong>${escapeHtml(s.title)}</strong><span class="status">${escapeHtml(s.status)}</span><button class="danger" data-delete="${escapeHtml(s.id)}">মুছুন</button></div><p class="muted">${escapeHtml(s.description||"")}</p></div>`).join("")||"এখনো কোনো গল্প নেই।";
+    $("adminStories").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteStory(b.dataset.delete)));
+  }
+  async function deleteStory(id){
+    if(!confirm("গল্পটি ও এর অধ্যায় মুছতে চাও?"))return;
+    const {error}=await db.from("stories").delete().eq("id",id);
+    if(error)showMessage("মুছতে সমস্যা: "+error.message,true);else{showMessage("গল্প মুছে ফেলা হয়েছে।");await loadAdminStories();await loadPublicStories();}
+  }
+  $("homeBtn").onclick=()=>{view("home");$("reader").classList.add("hidden");$("storyList").parentElement.classList.remove("hidden");clearMessage();loadPublicStories();};
+  $("adminBtn").onclick=async()=>{clearMessage();const {data:{session}}=await db.auth.getSession();if(!session)view("login");else await refreshSession();};
+  $("backBtn").onclick=()=>{$("reader").classList.add("hidden");$("storyList").parentElement.classList.remove("hidden");};
+  $("loginForm").onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)showMessage("লগইন হয়নি: "+error.message,true);else{showMessage("লগইন সফল।");await refreshSession();}};
+  $("logoutBtn").onclick=async()=>{await db.auth.signOut();view("home");$("logoutBtn").classList.add("hidden");showMessage("লগআউট হয়েছে।");};
+  $("storyForm").onsubmit=async e=>{e.preventDefault();const {error}=await db.from("stories").insert({title:$("storyTitle").value.trim(),description:$("storyDescription").value.trim(),cover_url:$("coverUrl").value.trim()||null,status:$("storyStatus").value});if(error)showMessage("গল্প সংরক্ষণ হয়নি: "+error.message,true);else{showMessage("গল্প সংরক্ষিত হয়েছে।");e.target.reset();await loadAdminStories();await loadPublicStories();}};
+  $("chapterForm").onsubmit=async e=>{e.preventDefault();const {error}=await db.from("chapters").insert({story_id:$("chapterStory").value,title:$("chapterTitle").value.trim(),chapter_number:Number($("chapterNumber").value),content:$("chapterContent").value});if(error)showMessage("অধ্যায় সংরক্ষণ হয়নি: "+error.message,true);else{showMessage("অধ্যায় সংরক্ষিত হয়েছে।");$("chapterTitle").value="";$("chapterContent").value="";}};
+  $("year").textContent=new Date().getFullYear();
+  db.auth.onAuthStateChange(()=>{refreshSession();});
+  loadPublicStories(); refreshSession();
+})();
 </script>
-</body></html>
+</body>
+</html>
